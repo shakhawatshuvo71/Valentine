@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Be My Valentine?</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ffd6e8, #e0bbff, #cafffb);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  padding: 20px;
+}
+
+h1 {
+  font-family: 'Pacifico', cursive;
+  font-size: 2.2rem;
+  color: #ff4d88;
+  min-height: 80px;
+}
+
+.button-wrapper {
+  position: relative;
+  height: 200px;
+  margin-top: 30px;
+}
+
+button {
+  position: absolute;
+  padding: 12px 26px;
+  font-size: 16px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+#yes {
+  background: #ff4d88;
+  color: white;
+  left: 25%;
+  top: 60px;
+}
+
+#no {
+  background: white;
+  color: #ff4d88;
+  left: 55%;
+  top: 60px;
+}
+
+button:hover {
+  transform: scale(1.1);
+}
+
+.celebration {
+  position: fixed;
+  inset: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: radial-gradient(circle, #ffe6f2, #e0bbff);
+  z-index: 10;
+}
+
+.celebration h2 {
+  font-family: 'Pacifico', cursive;
+  font-size: 2.2rem;
+  color: #ff007f;
+}
+
+@media(max-width:500px){
+  h1{ font-size:1.6rem; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1 id="question"></h1>
+
+  <div class="button-wrapper" id="wrapper">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 🙈</button>
+  </div>
+</div>
+
+<div class="celebration" id="celebration">
+  <h2>🎉 You just made me the happiest person alive! 🎉</h2>
+</div>
+
+<script>
+const text = "Will you be my Valentine? 💕";
+let i = 0;
+const question = document.getElementById("question");
+
+function typeWriter() {
+  if (i < text.length) {
+    question.innerHTML += text.charAt(i);
+    i++;
+    setTimeout(typeWriter, 60);
+  }
+}
+typeWriter();
+
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+const wrapper = document.getElementById("wrapper");
+const celebration = document.getElementById("celebration");
+
+let yesClickCount = 0;
+
+// SAFE MOVE INSIDE WRAPPER
+function moveButton(btn) {
+  const padding = 10;
+
+  const maxX = wrapper.clientWidth - btn.offsetWidth - padding;
+  const maxY = wrapper.clientHeight - btn.offsetHeight - padding;
+
+  const x = Math.random() * maxX;
+  const y = Math.random() * maxY;
+
+  btn.style.left = x + "px";
+  btn.style.top = y + "px";
+}
+
+// Prevent overlap
+function isOverlapping(btn1, btn2) {
+  const r1 = btn1.getBoundingClientRect();
+  const r2 = btn2.getBoundingClientRect();
+
+  return !(
+    r1.right < r2.left ||
+    r1.left > r2.right ||
+    r1.bottom < r2.top ||
+    r1.top > r2.bottom
+  );
+}
+
+function moveWithoutOverlap(btn, otherBtn) {
+  let tries = 0;
+  do {
+    moveButton(btn);
+    tries++;
+  } while (isOverlapping(btn, otherBtn) && tries < 50);
+}
+
+// NO button runs away
+noBtn.addEventListener("mouseover", () => moveWithoutOverlap(noBtn, yesBtn));
+noBtn.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  moveWithoutOverlap(noBtn, yesBtn);
+});
+
+// YES button logic
+yesBtn.addEventListener("click", () => {
+  yesClickCount++;
+
+  if (yesClickCount <= 2) {
+    moveWithoutOverlap(yesBtn, noBtn);
+  }
+  else if (yesClickCount === 3) {
+    question.innerHTML = "Are you sure? 🫠";
+  }
+  else if (yesClickCount === 4) {
+    startCelebration();
+  }
+});
+
+function startCelebration(){
+  celebration.style.display = "flex";
+
+  setInterval(() => {
+    confetti({
+      particleCount: 120,
+      spread: 80,
+      origin: { y: 0.6 }
+    });
+  }, 800);
+
+  for(let i=0; i<40; i++){
+    let rose = document.createElement("div");
+    rose.innerHTML = "🌹";
+    rose.style.position = "fixed";
+    rose.style.left = Math.random()*100 + "vw";
+    rose.style.top = "-20px";
+    rose.style.fontSize = "24px";
+    rose.style.animation = "fall 5s linear infinite";
+    document.body.appendChild(rose);
+  }
+}
+
+const style = document.createElement("style");
+style.innerHTML = `
+@keyframes fall {
+  to { transform: translateY(110vh); }
+}
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>
+
